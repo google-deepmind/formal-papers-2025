@@ -45,6 +45,20 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: >-
+    Eight local statement discrepancies in arXiv:2509.12407v1, see README,
+    Formalization Notes: each is witnessed by compiling Lean counterexamples
+    on genuine MSM carriers and paired with a sharp repaired statement. They
+    are the equal-weight eigenvector symmetry at the negative eigenvalue
+    (counterexample msmExpectedMatrix_eigenvector_ne_counterexample), the
+    deterministic Pareto quantile ordering direction, the beta = 1 endpoint
+    and the incomplete-gamma sign and strip conditions in the
+    Laplace-transform asymptotics, the outlier-eigenvalue sign exponent, the
+    hub-scaled eigenvector prefactor, sign, and cosine argument, the
+    Sokhotski-Plemelj inversion sign, and the sparse-regime entry-scale
+    parameter sigma_* in the Bandeira-van Handel bounds.
+
 review:
   status: "agent-reviewed"
   notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."
