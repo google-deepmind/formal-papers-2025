@@ -56,6 +56,19 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: >-
+    Six errata in arXiv:2511.03967v1 are refuted by Lean counterexamples
+    under all standing hypotheses and repaired: the omitted max(0, .)
+    truncation in the closed-form SCUSUM display (main.tex:771), the omitted
+    lower truncation in the head-start exceedance display
+    (main.tex:1842-1845), the first-moment-squared misprint in Lorden's
+    bounds and zeta_ij(b) (main.tex:1418-1431, 1675), the missing finite-MGF
+    hypothesis in Lemma 5.1(a) (main.tex:930-936), the missing post-change
+    second-moment hypothesis in Eq. (28)/(29), and the unconditional
+    boundedness claim for the conditional overshoot supremum omega_i
+    (main.tex:1517-1520). See README, Formalization Notes.
+
 review:
   status: "agent-reviewed"
   notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."
